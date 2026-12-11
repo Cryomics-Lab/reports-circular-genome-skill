@@ -15,7 +15,7 @@ ribosomal RNA operon at join 5, and the orientation of a 52 kb segment.
 
 | Path | What it is |
 |---|---|
-| `skill/SKILL.md` | The circular-genome skill: the instructions an agent loads to assemble a genome and test each join. |
+| `skill/SKILL.md` | The circular-genome skill: the instructions an agent loads to close a genome, starting from an assembly graph (GFA) and the raw reads. |
 | `skill/scripts/gfa_summary.py` | Summarises an assembly graph: components, links at each segment end, dead ends, what each large segment reaches. |
 | `skill/report/` | The evidence-report generator, its reader view and unit tests (`python3 -m unittest discover -p "test_*.py"` from that folder). |
 | `skill/tests/` | The container recipe, downsampling and scoring material used to test the skill on small models. |
