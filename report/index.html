@@ -43,7 +43,7 @@
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill</h1>
 <p class="r-dek">We joined 13 assembly pieces of a predatory myxobacterium into one candidate circle, scored how sure we are of each join, and turned the procedure into instructions an AI agent can follow.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people.html">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-10">10 Dec 2026</time></span><span>Last revised <time datetime="2026-12-10">10 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/8b309da">Code</a></li><li><a href="data/1-FT3.2_candidate_circle.fasta.gz">Candidate chromosome (FASTA)</a></li><li><a href="evidence/full-evidence-report.html">Full evidence report</a></li><li><a href="evidence/circular-genome-SKILL.txt">Skill file</a></li><li><a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1337162">Reads: BioProject PRJNA1337162</a></li></ul></div></div>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people.html">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-10">10 Dec 2026</time></span><span>Last revised <time datetime="2026-12-10">10 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/2669fda">Code</a></li><li><a href="data/1-FT3.2_candidate_circle.fasta.gz">Candidate chromosome (FASTA)</a></li><li><a href="evidence/full-evidence-report.html">Full evidence report</a></li><li><a href="evidence/circular-genome-SKILL.txt">Skill file</a></li><li><a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1337162">Reads: BioProject PRJNA1337162</a></li></ul></div></div>
 <p class="r-ai"><strong>How this was made.</strong> Claude Fable 5.2 (claude-fable-5-2), Claude Opus 5.5 (claude-opus-5-5), OpenAI GPT-6.2 Astra (gpt-6.2-astra, medium reasoning effort) via Codex, Gemini 4 Neon (High) via Antigravity CLI ran the read separation, assembly, join testing and polishing, wrote the evidence report generator and the skill, estimated the per-join confidences, and drafted this text and its figures; reviews between tools from different model families were used at each stage reported here. <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
@@ -58,7 +58,7 @@
       <li>At all 13 joins the order of the pieces is supported at 25 to 1 or better, and at 11 of them at 100 to 1 or better, on the lower of two estimates.</li>
       <li>The exact sequence is less certain inside four repeats: one join is at even odds for its repeat copy number, and three are below 10 to 1.</li>
       <li>Two joins are really one question, the orientation of a 52 kb segment, and it rests on a single long read.</li>
-      <li>The procedure is written as a skill of about 1,700 words. In a pilot test, 2 small local models over-interpreted the evidence with the first version of the text, and 1 answered correctly with the revised text.</li>
+      <li>The procedure is written as a skill of about 2,700 words. In a pilot test, 2 small local models over-interpreted the evidence with the first version of the text, and 1 answered correctly with the revised text.</li>
     </ul>
   </div>
 
@@ -154,22 +154,29 @@
   in our data.</p>
 
   <h2 id="skill">A reusable skill and a pilot test</h2>
-  <p>The procedure is written as a skill: a set of instructions of about 1,700 words that an AI agent loads when
-  asked to assemble or close a genome. The <a href="evidence/circular-genome-SKILL.txt">skill file</a> is included
-  with this report. The scripts it refers to are in the
-  <a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/8b309da/skill">skill folder of the repository</a>. The file was reorganised after the pilot test below, with
-  prerequisites, a quick start and a table of evidence classes, and that version has not been retested. It is written for the general case, not for this strain. It has six steps:</p>
+  <p>The procedure is written as a skill: a set of instructions of about 2,700 words that an AI agent loads when
+  asked to close a genome. It starts from an assembly graph and the raw reads. The
+  <a href="evidence/circular-genome-SKILL.txt">skill file</a> is included with this report, and the scripts it
+  refers to are in the
+  <a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/2669fda/skill">skill folder of the repository</a>.
+  It is written for the general case, not for this strain. It has ten steps:</p>
   <ol>
-    <li>Record the reads and how many genomes are expected, and separate mixed samples without throwing away shared reads.</li>
-    <li>Assemble with a tool that keeps the graph.</li>
-    <li>Test each join against individual molecules and name the alternative that was rejected.</li>
-    <li>Check the proposed circle as a whole.</li>
-    <li>Polish while keeping track of repeat copies.</li>
-    <li>Deliver an HTML report with a figure of the evidence at every join.</li>
+    <li>Read the graph before mapping anything: its components, dead ends and repeat segments.</li>
+    <li>Name the shape at each open join, such as a tandem repeat, an inverted repeat or a collapsed copy.</li>
+    <li>Write down, for each join, the alternatives and the observation that would separate them.</li>
+    <li>Map the reads to the graph segments.</li>
+    <li>Test each join and record whether one molecule spans it, overlapping molecules tile it, read pairs cross it, or only the graph links it.</li>
+    <li>Handle repeats longer than the reads, where copy number stays provisional.</li>
+    <li>Find the partner of each dead end.</li>
+    <li>Choose the path through the graph.</li>
+    <li>Build the circle and check it as a whole, including depth and the origin.</li>
+    <li>Polish the junctions and report the evidence at every join.</li>
   </ol>
   <p>Two rules guard against common errors. A read that ends inside a repeat can look like a link between two ends, so
-  alignments are checked by coordinate. And when no read spans a join, the join is called unverified: with few
-  long reads, a real join can have none.</p>
+  alignments are checked by coordinate. And a join that only the graph supports stays a candidate: with few
+  long reads, a real join can have no read across it.</p>
+  <p>The skill file was rewritten after the pilot test below to concentrate on closure, and the current version has
+  not been retested on those models.</p>
   <p>We ran a pilot test of the skill with two small models that had no part in writing it, Gemma 4 (26b) and
   the much smaller Qwen2.5 3B, inside a container. The reads were downsampled and assembled once (736 contigs,
   7,816,168 bp, N50 281,264 bp), and one possible join was tested, between the two ends of the longest contig:
