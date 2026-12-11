@@ -90,9 +90,6 @@ Use `-x map-ont` for nanopore reads.
 - `tests/`: a container benchmark on downsampled reads, with model trials and a
   scoring sheet (`tests/README.md`, `tests/SCORING.md`).
 
-Numbers in the examples below come from one worked genome (1-FT3.2, a 7.7 Mb
-hybrid assembly). They are settings that worked there, not rules.
-
 ## Workflow
 
 ### 1. Read the graph before mapping anything
@@ -130,25 +127,19 @@ for:
   each branch then used once; confirm with reads that carry one branch from a
   unique flank. Reads must settle which variant belongs to which copy, and
   whether there are more than two copies; one long read across a whole copy sets
-  the phase. (Worked example: a 0.9 kb unit, a 1,254 bp spacer and a 6 bp bubble;
-  three long reads phased it.)
+  the phase.
 - **Inverted repeat around a segment.** One 2× segment linked to both ends of the
   same big segment and to two other big ends. The middle segment's place is
   fixed; only its orientation is open, and both orientations may exist in the
-  culture. Look for reads supporting each, anchored outside both copies. (Worked
-  example: a 52 kb segment between 959 bp inverted copies; one long read set the
-  orientation and a minor isomer stayed open.)
+  culture. Look for reads supporting each, anchored outside both copies.
 - **Repeat node short of a partner.** A 2× segment whose links account for fewer
   than two passes on one side. The missing pass is where a dead end belongs;
-  search the reads overhanging each dead end for that node. (Worked example: a
-  1,556 bp node at depth 1.98 with one left link; a long read ran from a dead end
-  into it.)
+  search the reads overhanging each dead end for that node.
 - **Collapsed repeat inside a big segment.** Invisible in the links: a stretch at
   twice the depth inside a big segment, while elsewhere two ends cannot connect.
   A plausible explanation is that the second copy belongs between them; find
   the 2× stretch with windowed short-read depth on the contigs, then test that
-  placement with reads anchored on both sides. (Worked example: 2.63 kb and 6.75 kb blocks at 2× explained two
-  joins the links could not.)
+  placement with reads anchored on both sides.
 - **Hub.** Several big ends meeting through shared small segments, usually rRNA
   operons or insertion sequences. The graph permits many pairings; list them and
   resolve each with reads, not by depth or the shortest path.
@@ -178,7 +169,7 @@ is a link observation.
 
 Keep only link observations whose alignments end near the claimed segment ends in
 the strand-correct direction. Scale the tolerance to read length and library; 2
-kb worked for HiFi in the worked example. A read that ends in an internal copy of
+kb is a reasonable start for HiFi. A read that ends in an internal copy of
 a repeat can look like an end link, and strand alone does not say which end was
 used. Then assign one class:
 
