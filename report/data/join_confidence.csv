@@ -1,0 +1,16 @@
+join,crosses,order_log10_odds,sequence_log10_odds,order_family1,order_family2,sequence_family1,sequence_family2,still_open
+J1,2.5 kb repeat bridge,7.5,4,7.5,7.5,4,6.5,Nothing open
+Origin,dnaA,6.5,4,6.5,8,4,8,Nothing open
+J3,8.9 kb tandem repeat with 5 bubbles,5,3,5,5,3,3.5,Nothing open
+J4,1.0 kb repeat bridge,4.5,3,5,4.5,3,3.8,Nothing open
+J7,5.2 kb repeat bridge,4,0.9,4.5,4,2,0.9,Short-read depth hits 0x over a ~35 bp spot at ~7.573 Mb inside the long-read bridge.
+J11,88 bp tandem repeat — short-read mates only,3.5,0,3.5,4,0,0.1,Zero long reads cross this locus; exact 24 bp tandem repeat length >= +88 bp cannot be pinned by ~234 bp short-read inserts.
+J2,2.8 kb repeat tile,3.2,1,4,3.2,1,1.8,Tiled across a unique switch by two overlapping reads rather than spanned end-to-end by one molecule.
+u3 check,748 bp unique bridge,3,3,3,7.5,3,7,Nothing open
+J12,3.1 kb repeat with 6 bp bubble,3,2,3,4.5,2,2.8,"Phased across the internal 6 bp bubble by 4 overlapping reads, but no single read spans beyond both outer flanks of the entire 3.1 kb interval."
+J6,53 bp GC-extreme microsatellite,3,1.1,4,3,2,1.1,"Backed by only one long molecule, with short-read depth dropping to 9x inside the 92%-GC microsatellite."
+J13,9.3 kb expanded repeat tile,2,0.5,2,3.6,0.5,1.4,Six-read overlapping tile across 9.3 kb expanded repeat; no single molecule spans the entire 9.3 kb.
+J10,9.7 kb expanded repeat copy,2,0.5,2,3,0.5,1,Multi-read tile across an expanded 2.6 kb repeat copy; no single molecule spans the full 9.7 kb region.
+J5,19.1 kb rRNA operon repeat,2,1,2,2.6,1,1.1,No single long read spans all ~6.5 kb across the core 16S-23S rRNA operon.
+J8,"1.0 kb inverted repeat, left side",1.5,1.5,3,1.5,2,1.5,Single spanning molecule gives low sensitivity to detect a minor inverted isomer of the 52 kb segment.
+J9,"1.0 kb inverted repeat, right side",1.4,1.4,3,1.4,2,1.4,No single long read spans across this copy of the 959 bp inverted repeat.

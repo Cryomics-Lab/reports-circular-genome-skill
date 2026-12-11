@@ -1,0 +1,62 @@
+{
+  "slug": "circular-genome-skill",
+  "title": "Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill",
+  "dek": "We joined 13 assembly pieces of a predatory myxobacterium into one candidate circle, scored how sure we are of each join, and turned the procedure into instructions an AI agent can follow.",
+  "summary": "Strain 1-FT3.2 was sequenced in co-culture with its prey at about 250x short-read and 3.6x long-read depth. The assembly graph left 13 large pieces; we joined them into one 7,683,220 bp candidate circular chromosome and recorded the evidence for each of the 13 joins. The order of the pieces is well supported at every join; the exact sequence inside four repeats is not. The procedure is written as a reusable skill; in a pilot test on a downsampled dataset, two small local models over-interpreted the evidence with the first version of the text and one of them answered correctly with the revised text.",
+  "status": "draft",
+  "published": null,
+  "first_deployed": "2026-12-10T22:30",
+  "updated": "2026-12-10T23:20",
+  "authors": [
+    {
+      "name": "R. Eric Collins",
+      "url": "https://cryomics.org/people.html",
+      "affil": [
+        1
+      ]
+    }
+  ],
+  "affiliations": [
+    "Cryomics Lab, University of Manitoba"
+  ],
+  "ai": {
+    "tools": [
+      "Claude Fable 5.2 (claude-fable-5-2)",
+      "Claude Opus 5.5 (claude-opus-5-5)",
+      "OpenAI GPT-6.2 Astra (gpt-6.2-astra, medium reasoning effort) via Codex",
+      "Gemini 4 Neon (High) via Antigravity CLI"
+    ],
+    "role": "ran the read separation, assembly, join testing and polishing, wrote the evidence report generator and the skill, estimated the per-join confidences, and drafted this text and its figures; reviews between tools from different model families were used at each stage reported here",
+    "reviewed_by": [],
+    "reviewed": null
+  },
+  "code": "https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/6ddba7b",
+  "data": [
+    {
+      "label": "Candidate chromosome (FASTA)",
+      "url": "data/1-FT3.2_candidate_circle.fasta.gz"
+    },
+    {
+      "label": "Full evidence report",
+      "url": "evidence/full-evidence-report.html"
+    },
+    {
+      "label": "Skill file",
+      "url": "evidence/circular-genome-SKILL.txt"
+    },
+    {
+      "label": "Reads: BioProject PRJNA1337162",
+      "url": "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1337162"
+    }
+  ],
+  "doi": null,
+  "thumbnail": "img/thumb.png",
+  "tags": [
+    "genome assembly",
+    "circular genomes",
+    "methods",
+    "AI agents",
+    "myxobacteria"
+  ],
+  "changelog": []
+}

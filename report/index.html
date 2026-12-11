@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- r:head -->
+<title>Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill — Cryomics Lab</title>
+<meta name="description" content="Strain 1-FT3.2 was sequenced in co-culture with its prey at about 250x short-read and 3.6x long-read depth. The assembly graph left 13 large pieces; we joined them into one 7,683,220 bp candidate circular chromosome and recorded the evidence for each of the 13 joins. The order of the pieces is well supported at every join; the exact sequence inside four repeats is not. The procedure is written as a reusable skill; in a pilot test on a downsampled dataset, two small local models over-interpreted the evidence with the first version of the text and one of them answered correctly with the revised text.">
+<link rel="canonical" href="https://cryomics.org/reports/circular-genome-skill/">
+<meta name="author" content="R. Eric Collins">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill">
+<meta property="og:description" content="Strain 1-FT3.2 was sequenced in co-culture with its prey at about 250x short-read and 3.6x long-read depth. The assembly graph left 13 large pieces; we joined them into one 7,683,220 bp candidate circular chromosome and recorded the evidence for each of the 13 joins. The order of the pieces is well supported at every join; the exact sequence inside four repeats is not. The procedure is written as a reusable skill; in a pilot test on a downsampled dataset, two small local models over-interpreted the evidence with the first version of the text and one of them answered correctly with the revised text.">
+<meta property="og:url" content="https://cryomics.org/reports/circular-genome-skill/">
+<meta property="og:image" content="https://cryomics.org/reports/circular-genome-skill/img/thumb.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261210b">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- /r:head -->
+<style>
+  /* report-specific styles only; reuse report.css classes first */
+</style>
+</head>
+<body class="report">
+<!-- r:nav -->
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="/">Cryomics Lab</a>
+  <a href="/people/">People</a>
+  <a href="/projects/">Projects</a>
+  <a href="/publications/">Publications</a>
+  <a href="/data/">Data</a>
+  <a href="/code/">Code</a>
+  <a href="/reports/">Reports</a>
+  <a href="/outreach/">Outreach</a>
+  <a href="/photos/">Photos</a>
+  <a href="/archives/" class="hide-sm">Archive</a>
+</div></nav>
+<!-- /r:nav -->
+<main>
+<!-- r:title -->
+<header class="r-head">
+<p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
+<h1>Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill</h1>
+<p class="r-dek">We joined 13 assembly pieces of a predatory myxobacterium into one candidate circle, scored how sure we are of each join, and turned the procedure into instructions an AI agent can follow.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people.html">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-10">10 Dec 2026</time></span><span>Last revised <time datetime="2026-12-10">10 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill/tree/6ddba7b">Code</a></li><li><a href="data/1-FT3.2_candidate_circle.fasta.gz">Candidate chromosome (FASTA)</a></li><li><a href="evidence/full-evidence-report.html">Full evidence report</a></li><li><a href="evidence/circular-genome-SKILL.txt">Skill file</a></li><li><a href="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1337162">Reads: BioProject PRJNA1337162</a></li></ul></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Claude Fable 5.2 (claude-fable-5-2), Claude Opus 5.5 (claude-opus-5-5), OpenAI GPT-6.2 Astra (gpt-6.2-astra, medium reasoning effort) via Codex, Gemini 4 Neon (High) via Antigravity CLI ran the read separation, assembly, join testing and polishing, wrote the evidence report generator and the skill, estimated the per-join confidences, and drafted this text and its figures; reviews between tools from different model families were used at each stage reported here. <strong>Not yet reviewed by a person.</strong></p>
+</header>
+<!-- /r:title -->
+
+<article class="r-body">
+  <nav class="r-toc"></nav>
+
+  <div class="r-key">
+    <h4>Key findings</h4>
+    <ul>
+      <li>Thirteen large assembly pieces of strain 1-FT3.2 were joined into one candidate circular chromosome of 7,683,220 bp with no gaps (<a href="data/1-FT3.2_candidate_circle.fasta.gz">FASTA</a>).</li>
+      <li>At all 13 joins the order of the pieces is supported at 25 to 1 or better, and at 11 of them at 100 to 1 or better, on the lower of two estimates.</li>
+      <li>The exact sequence is less certain inside four repeats: one join is at even odds for its repeat copy number, and three are below 10 to 1.</li>
+      <li>Two joins are really one question, the orientation of a 52 kb segment, and it rests on a single long read.</li>
+      <li>The procedure is written as a skill of about 860 words. In a pilot test, 2 small local models over-interpreted the evidence with the first version of the text, and 1 answered correctly with the revised text.</li>
+    </ul>
+  </div>
+
+  <h2 id="introduction">Introduction</h2>
+  <p>A bacterial chromosome is usually one closed circle, but an assembler rarely returns one. It stops wherever
+  the same sequence occurs more than once, because reads shorter than the repeat cannot say which copy leads
+  where. What comes out is a graph: long unique pieces connected through short repeated ones. Closing the genome
+  means choosing one path through that graph and showing, join by join, that the reads support it.</p>
+  <p>We did this for strain 1-FT3.2, a predatory myxobacterium of the family Polyangiaceae that was sequenced in a
+  mixed culture with its prey, <i>Mucilaginibacter cryoferens</i>. The data were lopsided: deep paired short reads (2 &times; 159 bp,
+  about 250-fold depth on 1-FT3.2) and only about 3.6-fold depth of long, accurate PacBio HiFi reads. With so few
+  long reads, most repeats are crossed by one molecule or none, so each join had to be argued from whatever
+  evidence it had. A companion report covers an unexpected result from the same genome: it
+  appears to read the codon TTA as a stop.</p>
+
+  <h2 id="graph">Assembly graph and repeats</h2>
+  <p>The culture holds two organisms, so we first sorted the reads. We mapped them against the predator draft
+  and the prey assemblies together and kept 4,599 long reads that placed best on the predator. We kept
+  6,547,050 short-read pairs: those with a mate anchored on the predator, pairs shared with the prey, and pairs
+  that mapped to neither. Removing every read that matches the prey is not suitable here. It also removes the
+  predator's own ribosomal RNA reads, which are similar in the two genomes.</p>
+  <p>The assembly graph of the sorted reads (<a data-fig="fig-graph"></a>) had 13 large pieces joined through
+  small repeated segments. The repeats were of recognisable kinds. There were plain repeats of 1 to 5 kb, a 19 kb ribosomal RNA
+  operon, a short tandem repeat and a 53 bp stretch that is 92% G and C. There was a 52 kb segment flanked by an
+  inverted repeat. In two places the assembler had collapsed two copies of a repeat into one. The collapsed copies
+  do not show in the graph's links at all; they showed up as stretches at twice the normal read depth.</p>
+
+  <figure id="fig-graph" class="l-wide">
+    <img src="img/graph-before.png" alt="Assembly graph before closure: thirteen long segments connected through clusters of short repeated segments" style="width:100%;height:auto">
+    <figcaption>The assembly graph before closure, drawn with Bandage. The long pale bars are the 13 large pieces;
+    the short dark segments between them are repeats (segment labels are too small to read at this size). Each cluster of small segments is a
+    place where a join had to be decided.</figcaption>
+  </figure>
+
+  <h2 id="joins">Evidence for each join</h2>
+  <p>For each join we wrote down the two ends to be connected, the other pairings the graph would also allow,
+  and what observation would tell them apart. The strongest evidence is a single long
+  read that starts in unique sequence on one side, crosses the whole repeat and ends in unique sequence on the
+  other. Next is a tile: two or more long reads that overlap each other inside the repeat at a spot that occurs
+  nowhere else. Short-read pairs help only where both mates sit in unique sequence on either side of a short
+  repeat. Where none of these existed, the join was kept as inferred from the graph and labelled that way.</p>
+  <p><a data-fig="fig-join"></a> shows one join as it appears in the full evidence report: the chosen path
+  through the repeat, coloured by the order in which it is travelled, with the rejected branches left in grey.
+  The <a href="evidence/full-evidence-report.html">full evidence report</a> (a 30 MB page) has such a view, and a
+  view of the individual reads, for every join.</p>
+
+  <figure id="fig-join">
+    <img src="img/join5-graph.png" alt="The assembly graph around join 5: the chosen path is coloured in travel order from purple and blue through green and yellow to dark red, the two flanking pieces are dark grey, and unused branches are pale grey" style="width:100%;height:auto">
+    <figcaption>Join 5, across the 19.1 kb ribosomal RNA operon. The path is coloured in the order it is travelled,
+    from purple at one large piece (lower right) to dark red at the next (lower left); the two large pieces are
+    dark grey, unused branches pale grey, and the small loop at the right is travelled twice. Long reads enter the
+    operon from both sides, but none crosses all of it, so this join is among the less certain ones.</figcaption>
+  </figure>
+
+  <p>After the joins were made, the circle was checked as a whole. Counting every primary alignment, read depth
+  in 1 kb windows stays between 0.45 and 1.55 times the median (248.6-fold) across the entire chromosome. Counting
+  only confidently placed reads (mapping quality 20 or more), depth falls to 0.45 times the median or less in
+  110 windows inside repeats. In two windows, 38 bases have no short-read coverage. We also mapped the reads onto
+  a copy of the sequence rotated by 50 kb. Four long reads cross base 1, the point in the <i>dnaA</i> gene where
+  the circular sequence is cut to write it as a line. That check covers only that position; it is not one of the
+  13 joins. The sequence was polished with the short reads (64 corrections in total). Long reads anchored
+  outside the repeats were used to assign 19 single-base differences between repeat copies. The chromosome
+  starts at the first base of the replication gene <i>dnaA</i>.</p>
+
+  <h2 id="confidence">Confidence in each join</h2>
+  <p>A read can link two chromosome segments while leaving the number of repeat copies between them
+  uncertain, so for every join we estimated two things separately. <b>Order</b>: are these two ends neighbours, in this
+  orientation? <b>Sequence</b>: are the bases written between them correct, including the number of copies of a
+  repeat and which variant sits in which copy?</p>
+  <p>Two AI tools from different model families each estimated the odds for both questions from the same
+  evidence, following a shared counting scale. On that scale one long read spanning both flanks counts for about
+  1,000 to 1, a second for less, and short-read pairs for less again. <a data-fig="fig-conf"></a> shows the
+  lower of the two estimates for each join. These are judgements from read counts, not measured error rates.
+  The two estimates were not fully independent: the second tool had seen an earlier, coarser set of figures
+  from the first.</p>
+
+  <figure id="fig-conf" class="l-wide">
+    <div class="r-legend" id="conf-legend"></div>
+    <div class="r-chart" id="conf-chart"></div>
+    <figcaption>Confidence in each of the 13 joins and two extra checks (the origin, and one additional position
+    inside a large piece), sorted from most to least confident in the order. The scale is
+    odds in favour, in powers of ten: 3 means 1,000 to 1. Marks with equal values are drawn side by side. Hover, or tab to a row, for the open question at each join.</figcaption>
+    <details class="r-table" id="conf-table"></details>
+  </figure>
+
+  <p>The order is well supported everywhere: the weakest joins are at about 25 to 1, 11 of 13 are at 100 to 1 or
+  better, and 8 are at 1,000 to 1 or better. Sequence uncertainty is greatest at join 11, and joins 8 and 9 also leave the orientation of a 52 kb segment uncertain. Join 11 crosses a 24 bp tandem repeat that no long read
+  spans; the short reads show the two ends are neighbours but cannot count the copies, so its sequence is at even
+  odds. Joins 10 and 13 are the two collapsed repeats; placement of the extra copy is supported at about 100 to 1, but which small
+  variants belong to which copy is only about 3 to 1. Join 7 contains a 35 bp spot with no short-read coverage.
+  Joins 8 and 9 are the two sides of the 52 kb segment between inverted repeats. One long read supports the
+  orientation we wrote and none supports the other. A culture containing both orientations would look the same
+  in our data.</p>
+
+  <h2 id="skill">A reusable skill and a pilot test</h2>
+  <p>The procedure is written as a skill: a set of instructions of about 860 words that an AI agent loads when
+  asked to assemble or close a genome. The <a href="evidence/circular-genome-SKILL.txt">skill file</a> is included
+  with this report and kept as <code>skill/SKILL.md</code> in its
+  <a href="https://github.com/Cryomics-Lab/reports-circular-genome-skill">repository</a>. It is written for the general case, not for this strain. It has six steps:</p>
+  <ol>
+    <li>Record the reads and how many genomes are expected, and separate mixed samples without throwing away shared reads.</li>
+    <li>Assemble with a tool that keeps the graph.</li>
+    <li>Test each join against individual molecules and name the alternative that was rejected.</li>
+    <li>Check the proposed circle as a whole.</li>
+    <li>Polish while keeping track of repeat copies.</li>
+    <li>Deliver an HTML report with a figure of the evidence at every join.</li>
+  </ol>
+  <p>Two rules guard against common errors. A read that ends inside a repeat can look like a link between two ends, so
+  alignments are checked by coordinate. And when no read spans a join, the join is called unverified: with few
+  long reads, a real join can have none.</p>
+  <p>We ran a pilot test of the skill with two small models that had no part in writing it, Gemma 4 (26b) and
+  the much smaller Qwen2.5 3B, inside a container. The reads were downsampled and assembled once (736 contigs,
+  7,816,168 bp, N50 281,264 bp), and one possible join was tested, between the two ends of the longest contig:
+  no long read spanned it. Each model was given the skill and the same measured evidence and asked what could be
+  concluded. We tested two versions of the skill text. With the first, Gemma took the fragmented assembly as
+  evidence about how many organisms were present, and Qwen called closure likely. The second version states what zero spanning reads and an unknown genome count do and do not mean. With
+  it, Gemma kept the join unverified and the genome count unknown. Qwen still said, wrongly, that the assembler
+  had connected the contig's ends. As a positive control, the same criterion found 1 to 5 spanning long reads at each of eight
+  positions inside that contig.</p>
+
+  <h2 id="discussion">Discussion</h2>
+  <p>The result is a candidate circular chromosome, not a finished reference. Its overall structure is well
+  supported, and the open items are specific. They are the copy number at join 11, the variants inside the two
+  expanded repeats, the 35 bp spot at join 7, the far side of the ribosomal RNA operon at join 5, and the
+  orientation of the 52 kb segment. A few longer reads would settle most of them. A single read of 20 kb or more
+  across the ribosomal operon, or one across the tandem repeat, would move those joins to the top of the list.</p>
+  <p>Three limits apply to the confidence numbers. They come from two AI tools reading the same evidence, not
+  from an experiment. The joins are not independent of each other, so we do not multiply them into a single
+  figure for the whole circle. And the estimate from the second tool was made after it had seen an early
+  version of the first.</p>
+  <p>The skill test is one case. The second version of the text was tested on the same example it was revised
+  for, so the result shows that a specific correction worked, not that the skill works on an unseen sample.
+  Neither model ran commands itself; they were judged on what they concluded from fixed evidence. Tests with
+  other models, on other datasets, and with the model doing the work end to end remain to be done.</p>
+
+  <h2 id="methods">Methods</h2>
+  <p><b>Data.</b> Strain 1-FT3.2 in co-culture with <i>Mucilaginibacter cryoferens</i>: 245.9 million AVITI read
+  pairs (2 &times; 159 bp) and 230,474 PacBio HiFi reads. The reads are public under NCBI BioProject PRJNA1337162 (HiFi run SRR37974964,
+  AVITI run SRR35705333). The candidate chromosome is included
+  with this report as a FASTA file,
+  <a href="data/1-FT3.2_candidate_circle.fasta.gz">1-FT3.2_candidate_circle.fasta.gz</a> (one record,
+  7,683,220 bp, starting at <i>dnaA</i>), with a
+  <a href="data/1-FT3.2_candidate_circle.junctions.tsv">table of the coordinates</a> of each large piece and
+  join. It is a candidate with the open items listed above and has not been deposited in a sequence archive.</p>
+  <p><b>Read separation.</b> Competitive mapping against the predator draft and the prey assemblies; 4,599 HiFi
+  reads were assigned to 1-FT3.2 and 6,547,050 AVITI pairs were retained for it: 6,444,206 with a mate anchored
+  on the predator at mapping quality above 0, 61,821 shared between predator and prey, and 41,023 unmapped
+  pairs of unknown origin.</p>
+  <p><b>Assembly and joins.</b> Hybrid assembly with Unicycler <cite data-ref="wick2017"></cite>; graph drawn with
+  Bandage 0.8.1 <cite data-ref="wick2015"></cite>. Long reads were aligned with minimap2
+  <cite data-ref="li2018"></cite> (map-hifi preset) and short reads with minimap2 (sr preset). A read counted as spanning a join only if
+  its alignment extended into unique sequence on both sides. Collapsed repeats were located from short-read
+  depth in windows and placed with long reads anchored outside them.</p>
+  <p><b>Polishing.</b> Polypolish 0.7.1 <cite data-ref="wick2022"></cite> on the circle with a 5 kb wrap (57 edits) and Pypolca 0.5.0
+  <cite data-ref="bouras2024"></cite> in careful mode (7 substitutions, no indels; estimated consensus quality QV 60.4), followed by 19 copy-specific
+  substitutions at three joins assigned from flank-anchored long reads.</p>
+  <p><b>Confidence estimates.</b> Each of two AI tools from different model families wrote a table of
+  log<sub>10</sub> odds for order and for sequence at every join before reading the other's table; the second
+  tool had, however, already seen an earlier and coarser set of order estimates from the first, so the two are
+  not fully independent. The figure shows the lower value. The values and both original columns are in <code>data/join_confidence.csv</code>.</p>
+  <p><b>Skill test.</b> Downsampled reads were assembled with hybrid SPAdes 3.15.5
+  <cite data-ref="antipov2016"></cite> in a container; the models were run
+  locally with llama.cpp (Gemma 4 on a GPU, Qwen on CPU) and given the skill text and the measured evidence.
+  The assembly was run once, before either model saw its output.</p>
+</article>
+
+<div class="r-appendix">
+  <div id="r-footnotes"></div>
+  <div id="r-references"></div>
+<!-- r:cite -->
+<h3>Citation</h3><p>R. Eric Collins (2026). Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill. <em>Cryomics Lab Reports</em>. <a href="https://cryomics.org/reports/circular-genome-skill/">https://cryomics.org/reports/circular-genome-skill/</a></p><pre>@article{collins2026circular,
+  author = {R. Eric Collins},
+  title = {Closing a 7.7 Mb myxobacterial chromosome from deep short reads and sparse long reads: per-join evidence and a reusable agent skill},
+  journal = {Cryomics Lab Reports},
+  year = {2026},
+  url = {https://cryomics.org/reports/circular-genome-skill/}
+}</pre>
+<p>Reports are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code under the licence of its repository.</p>
+<!-- /r:cite -->
+</div>
+</main>
+
+<script type="application/json" id="r-refs">
+{
+  "wick2017": {
+    "authors": [
+      "Wick RR",
+      "Judd LM",
+      "Gorrie CL",
+      "Holt KE"
+    ],
+    "title": "Unicycler: Resolving bacterial genome assemblies from short and long sequencing reads",
+    "venue": "PLOS Computational Biology",
+    "year": 2017,
+    "doi": "10.1371/journal.pcbi.1005595"
+  },
+  "wick2015": {
+    "authors": [
+      "Wick RR",
+      "Schultz MB",
+      "Zobel J",
+      "Holt KE"
+    ],
+    "title": "Bandage: interactive visualization of de novo genome assemblies",
+    "venue": "Bioinformatics",
+    "year": 2015,
+    "doi": "10.1093/bioinformatics/btv383"
+  },
+  "li2018": {
+    "authors": [
+      "Li H"
+    ],
+    "title": "Minimap2: pairwise alignment for nucleotide sequences",
+    "venue": "Bioinformatics",
+    "year": 2018,
+    "doi": "10.1093/bioinformatics/bty191"
+  },
+  "wick2022": {
+    "authors": [
+      "Wick RR",
+      "Holt KE"
+    ],
+    "title": "Polypolish: Short-read polishing of long-read bacterial genome assemblies",
+    "venue": "PLOS Computational Biology",
+    "year": 2022,
+    "doi": "10.1371/journal.pcbi.1009802"
+  },
+  "bouras2024": {
+    "authors": [
+      "Bouras G",
+      "Judd LM",
+      "Edwards RA",
+      "Vreugde S",
+      "Stinear TP",
+      "Wick RR"
+    ],
+    "title": "How low can you go? Short-read polishing of Oxford Nanopore bacterial genome assemblies",
+    "venue": "Microbial Genomics",
+    "year": 2024,
+    "doi": "10.1099/mgen.0.001254"
+  },
+  "antipov2016": {
+    "authors": [
+      "Antipov D",
+      "Korobeynikov A",
+      "McLean JS",
+      "Pevzner PA"
+    ],
+    "title": "hybridSPAdes: an algorithm for hybrid assembly of short and long reads",
+    "venue": "Bioinformatics",
+    "year": 2016,
+    "doi": "10.1093/bioinformatics/btv688"
+  }
+}
+</script>
+<!-- r:foot -->
+<footer><div class="foot-in">
+  <div>© 2026 R. Eric Collins · Winnipeg, Manitoba</div>
+  <div>
+    <a href="https://scholar.google.com/citations?user=St9qTsMAAAAJ&hl=en">Scholar</a> ·
+    <a href="https://github.com/rec3141">GitHub</a> ·
+    <a href="https://orcid.org/0000-0002-5858-2395">ORCID</a> ·
+    <a href="https://bsky.app/profile/eric.cryomics.org">Bluesky</a> ·
+    <a href="https://bsky.app/profile/lab.cryomics.org">Lab Bluesky</a> ·
+    <a href="https://x.com/rec3141">X</a> ·
+    <a href="/photos/">Photos</a>
+    &nbsp; <button class="themed" onclick="tt()">theme</button>
+  </div>
+</div></footer>
+<script>
+function tt(){var r=document.documentElement,c=r.getAttribute('data-theme');
+var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script src="/assets/js/report.js?v=20261210b"></script>
+<!-- /r:foot -->
+<script>
+/* Join confidence: one row per join, two marks (order, sequence) on a log10-odds axis. Plain SVG. */
+(async function () {
+  const el = document.getElementById("conf-chart");
+  const rows = await Report.csv("data/join_confidence.csv");
+  const tip = Report.tip(el);
+  const series = [{ key: "order_log10_odds", name: "Order of the pieces", slot: 0 }, { key: "sequence_log10_odds", name: "Sequence between them", slot: 1 }];
+  const words = x => { const o = Math.pow(10, x); if (o < 1.5) return "even odds"; if (o < 10) return Math.round(o) + " to 1"; if (o < 100) return (Math.round(o / 5) * 5) + " to 1"; const m = Math.pow(10, Math.floor(Math.log10(o))); const r = Math.round(o / m) * m; return r >= 1e6 ? (r / 1e6) + " million to 1" : r.toLocaleString("en") + " to 1"; };
+  function draw() {
+    const W = el.clientWidth || 640, rh = 26, m = { l: 78, r: 16, t: 8, b: 44 }, H = m.t + m.b + rows.length * rh;
+    const sx = x => m.l + (x / 8) * (W - m.l - m.r);
+    let s = `<svg width="${W}" height="${H}" role="img" aria-label="Confidence in the order and in the sequence at each join, as log10 odds">`;
+    s += '<g class="grid">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(x => `<line x1="${sx(x)}" x2="${sx(x)}" y1="${m.t}" y2="${H - m.b}"/>` +
+      `<text x="${sx(x)}" y="${H - m.b + 16}" text-anchor="middle">${x}</text>`).join("") + "</g>";
+    s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" style="fill:var(--ink);font-weight:600">Odds in favour (log10; 3 = 1,000 to 1)</text>`;
+    s += `<text transform="translate(14,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" style="fill:var(--ink);font-weight:600">Join</text>`;
+    rows.forEach((r, i) => {
+      const y = m.t + i * rh + rh / 2;
+      s += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" style="fill:var(--ink)">${r.join}</text>`;
+      s += `<line x1="${sx(Math.min(r.order_log10_odds, r.sequence_log10_odds))}" x2="${sx(Math.max(r.order_log10_odds, r.sequence_log10_odds))}" y1="${y}" y2="${y}" stroke="var(--axis)" stroke-width="2"/>`;
+      const tied = Math.abs(sx(r.order_log10_odds) - sx(r.sequence_log10_odds)) < 12, dx = tied ? 7 : 0;   // equal values sit side by side
+      s += `<circle cx="${sx(r.order_log10_odds) + dx}" cy="${y}" r="6" fill="${Report.color(0)}"/>`;
+      s += `<rect x="${sx(r.sequence_log10_odds) - dx - 5.5}" y="${y - 5.5}" width="11" height="11" fill="${Report.color(1)}"/>`;
+      s += `<rect class="hit" data-i="${i}" tabindex="0" role="img" aria-label="${r.join}: order ${words(r.order_log10_odds)}, sequence ${words(r.sequence_log10_odds)}" x="0" y="${y - rh / 2}" width="${W}" height="${rh}" fill="transparent"/>`;
+    });
+    s += "</svg>";
+    el.innerHTML = s;
+    el.querySelectorAll(".hit").forEach(h => {
+      h.addEventListener("mousemove", ev => {
+        const r = rows[+h.dataset.i], b = el.getBoundingClientRect();
+        tip.show(`<b>${r.join}</b>: ${r.crosses}<br>Order: ${words(r.order_log10_odds)}<br>Sequence: ${words(r.sequence_log10_odds)}<br>${r.still_open}`, ev.clientX - b.left, ev.clientY - b.top);
+      });
+      h.addEventListener("mouseleave", () => tip.hide());
+      h.addEventListener("focus", () => { const r = rows[+h.dataset.i]; tip.show(`<b>${r.join}</b>: ${r.crosses}<br>Order: ${words(r.order_log10_odds)}<br>Sequence: ${words(r.sequence_log10_odds)}<br>${r.still_open}`, el.clientWidth / 2, +h.getAttribute("y") + 10); });
+      h.addEventListener("blur", () => tip.hide());
+    });
+    document.getElementById("conf-legend").innerHTML =
+      `<span><i style="background:${Report.color(0)};border-radius:50%"></i>${series[0].name}</span><span><i style="background:${Report.color(1)}"></i>${series[1].name}</span>`;
+    Report.table(document.getElementById("conf-table"),
+      [{ key: "join", label: "Join" }, { key: "crosses", label: "What it crosses" },
+       { key: "order_log10_odds", label: "Order (log10 odds)" }, { key: "order_words", label: "Order (odds)" },
+       { key: "sequence_log10_odds", label: "Sequence (log10 odds)" }, { key: "sequence_words", label: "Sequence (odds)" },
+       { key: "still_open", label: "Still open" }],
+      rows.map(r => Object.assign({}, r, { order_words: words(r.order_log10_odds), sequence_words: words(r.sequence_log10_odds) })));
+  }
+  Report.onTheme(draw);
+  addEventListener("resize", draw);
+  draw();
+})();
+</script>
+</body></html>
