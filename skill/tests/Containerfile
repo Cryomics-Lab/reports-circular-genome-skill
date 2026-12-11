@@ -1,0 +1,3 @@
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends spades flye minimap2 samtools python3 ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /run-data

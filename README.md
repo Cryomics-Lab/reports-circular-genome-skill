@@ -16,6 +16,10 @@ ribosomal RNA operon at join 5, and the orientation of a 52 kb segment.
 | Path | What it is |
 |---|---|
 | `skill/SKILL.md` | The circular-genome skill: the instructions an agent loads to assemble a genome and test each join. |
+| `skill/scripts/gfa_summary.py` | Summarises an assembly graph: components, links at each segment end, dead ends, what each large segment reaches. |
+| `skill/report/` | The evidence-report generator, its reader view and unit tests (`python3 -m unittest discover -p "test_*.py"` from that folder). |
+| `skill/tests/` | The container recipe, downsampling and scoring material used to test the skill on small models. |
+| `scripts/thumb.py` | Draws the report's listing figure from `report/data/` (written for the site repository's layout). |
 | `evidence/full-evidence-report.html` | The detailed evidence report (30 MB, self-contained HTML): the graph and the individual reads at every join. Download it and open it in a browser. |
 | `results/1-FT3.2_candidate_circle.fasta.gz` | The candidate chromosome: one record, 7,683,220 bp, starting at *dnaA*. |
 | `results/1-FT3.2_candidate_circle.junctions.tsv` | Coordinates of every large piece and join in that sequence. |

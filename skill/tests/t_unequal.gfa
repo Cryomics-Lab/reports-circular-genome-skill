@@ -1,0 +1,13 @@
+H	VN:Z:1.0
+S	A	*	LN:i:50000
+S	B	*	LN:i:50000
+S	x	*	LN:i:10
+S	long	*	LN:i:5000
+S	short	*	LN:i:100
+S	y	*	LN:i:10
+L	A	+	x	+	0M
+L	x	+	long	+	0M
+L	x	+	short	+	0M
+L	long	+	y	+	0M
+L	short	+	y	+	0M
+L	y	+	B	+	0M

@@ -1,0 +1,278 @@
+<style>
+.join-reads{margin:1rem 0;font:inherit;color:#203449;min-width:0}.join-reads *{box-sizing:border-box}
+.join-reads .toolbar,.join-reads .legend{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;margin:.45rem 0}
+.join-reads button{font:inherit;font-size:.85rem;background:white;color:#19334c;border:1px solid #a6b6c5;border-radius:4px;padding:.25rem .55rem;cursor:pointer}.join-reads label,.join-reads .caption,.join-reads .legend{font-size:.85rem}.join-reads .plot-frame{border:1px solid #bac7d2;background:#fafcfe;border-radius:5px;overflow:hidden}
+.join-reads .axis,.join-reads .rows{display:block;width:100%;user-select:none;touch-action:none;cursor:grab}.join-reads .scroll{overflow-y:auto;overflow-x:hidden;max-height:min(80vh,960px);resize:vertical;scrollbar-gutter:stable;position:relative}.join-reads .rows{position:absolute;left:0}.join-reads .axis{height:44px}.join-reads .caption{margin:.4rem 0}.join-reads .legend b{padding:1px 4px;border-radius:3px;color:white}.join-reads .range{font-variant-numeric:tabular-nums}.join-reads .more{font-size:.85rem;color:#43576b}.join-reads [data-el="position"]{width:9em}
+.join-reads .overview-key,.join-reads .base-info{padding:3px 6px;font:11px/1.5 system-ui;color:#475569;background:#f4f6f8}.join-reads .axis{height:60px}.join-reads .plot-frame{background:white}.join-reads .scroll{max-height:min(60vh,620px)}
+</style>
+<template id="alignment-view">
+<section class="join-reads" aria-label="Reads at this join">
+<div class="toolbar"><strong>Reads at this join</strong><button data-act="out" aria-label="Zoom out">−</button><button data-act="in" aria-label="Zoom in">+</button><button data-act="fit">Fit join</button><button data-act="start">First boundary</button><button data-act="end">Last boundary</button></div>
+<div class="toolbar"><label><input type="checkbox" data-el="long" checked> Long reads</label><label><input type="checkbox" data-el="pairs" checked> Short-read mates</label><label data-el="alt-label"><input type="checkbox" data-el="alternates" checked> Faded alternate sites</label><span class="range"></span></div>
+<div class="plot-frame"><canvas class="pileup" style="display:block;max-width:100%;height:154px;cursor:crosshair" aria-label="Whole join pileup. Click a base or drag across an interval to magnify it."></canvas><div class="overview-key">Whole join · Bases use nucleotide colors when space permits. At lower magnification, salmon and blue indicate forward and reverse strands. Amber ticks mark clipped ends. The gray background marks the join in both plots. The dark outline shows the current viewing window. Depth counts the embedded regional reads; colored portions show differences from the reference. Click to inspect bases, drag across an interval to magnify, or drag the selected window to pan.</div><svg class="axis" role="img" aria-label="Reference bases and genome coordinates"></svg><div class="scroll" tabindex="0" aria-label="Read rows. Use the scrollbar or Page Down for more reads."><div class="spacer"></div><svg class="rows" role="img" aria-label="Aligned molecules and paired reads"></svg></div></div>
+<div class="count-tip" hidden style="position:fixed;z-index:5;max-width:240px;pointer-events:none;background:#fffbe3;border:1px solid #bdac72;padding:4px 6px;font:12px system-ui"></div><div class="base-info" aria-label="Nucleotide counts">Hover over the ruler or an aligned base for nucleotide counts.</div><p class="caption"></p><div class="legend"><span>Scroll wheel to zoom at the pointer. Drag sideways across bases or vertically through reads.</span><span><b style="background:#178343">A</b> <b style="background:#2069aa">C</b> <b style="background:#ab6916">G</b> <b style="background:#be3844">T</b></span><span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" style="vertical-align:middle"><path stroke="#bdcbd4" stroke-width="4" d="M2 10h20"/><path stroke="#2069aa" stroke-width="2" d="M9 4v11"/><path stroke="#be3844" stroke-width="2" d="M15 4v11"/></svg> Substitution</span><span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" style="vertical-align:middle"><path stroke="#bdcbd4" stroke-width="4" d="M2 10h20"/><path fill="#80359b" d="M8 4h9l-4.5 8z"/></svg> Insertion</span><span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" style="vertical-align:middle"><path stroke="#bdcbd4" stroke-width="4" d="M2 10h20"/><path stroke="#80359b" stroke-width="2" d="M5 10h16"/></svg> Deletion</span><span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" style="vertical-align:middle"><path stroke="#bdcbd4" stroke-width="4" d="M2 10h20"/><path stroke="#c36609" stroke-width="3" d="M16 3v13"/></svg> Clipped end</span><span>★ Cited pair</span></div>
+<p class="more">An orange tick marks a soft-clipped end. The aligner matched part of the read here and left the bases at that end unaligned. Causes include sequencing errors, adapter sequence, a difference from the reference, or the end of a linear reference. Several reads clipping at the same position warrant a closer look.</p>
+<details class="more"><summary>Alignment key and coordinates</summary><p>Teal bars show long reads. Blue bars show paired short reads. Brown marks uncertain or discordant placements. Full color marks the primary paired alignment selected by minimap2. Faded rows show other reported sites of the same mate. Equally scoring sites can occur in repeats. Hover over a placement for coordinates and alignment scores. Only primary placements contribute to pair counts, depth and consensus. A dashed line to the window edge points toward an offscreen mate. ★ marks reads cited in the original evidence. Nucleotide cells use base colors; an outlined cell marks a difference from the reference. Consensus is the most frequent aligned base among the regional reads, with N for a tie and a dash for no calls. Counts include overlapping mates separately. Row labels show the numeric read ID. A dash marks a deletion, a triangle marks an insertion and an orange tick marks a soft clip. Hover a row for its read name and mapping quality.</p><label>Go to chromosome base <input type="number" min="1" data-el="position"></label> <button data-act="go">Go</button></details>
+</section></template>
+<script type="application/json" id="rv-data">__PACKET__</script>
+<script>
+(()=>{
+'use strict';
+const cellFill={A:'#65bf6a',C:'#6baaf2',G:'#f6b448',T:'#ef787e'},colors={A:'#178343',C:'#2069aa',G:'#ab6916',T:'#be3844'},fmt=n=>n.toLocaleString('en-US'),clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function mark(parent,type,attrs,content){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+ if(content!==undefined)node.textContent=content;parent.append(node);return node;
+}
+function mount(host,j,seq){
+ const rotation=j.origin_rotation||0,lengthBp=seq.length,origin=lengthBp-rotation;
+ const chromBase=pos=>(pos+rotation)%lengthBp+1;
+ if(rotation){
+  seq=seq.slice(rotation)+seq.slice(0,rotation);
+  j={...j,start:j.start+origin,end:j.end+origin};
+ }
+ host.append(document.querySelector('#alignment-view').content.cloneNode(true));
+ const el=s=>host.querySelector(s),axis=el('.axis'),rows=el('.rows'),scroll=el('.scroll'),spacer=el('.spacer'),position=el('[data-el="position"]');
+ const defaultSpan=Math.min(seq.length,Math.max(650,rotation?j.end-j.start+2000:(j.end-j.start)*1.2+640)),defaultCenter=(j.start+j.end)/2;
+ let center=defaultCenter,span=defaultSpan,lo,hi,scale,left,width,tracks=[],scheduled=false;
+ const overview=el('.pileup'),baseInfo=el('.base-info');
+ const overviewStart=Math.max(0,Math.floor(defaultCenter-defaultSpan/2));
+ const overviewEnd=Math.min(seq.length,Math.ceil(defaultCenter+defaultSpan/2));
+ const allReads=[...j.reads,...j.pairs.flatMap(p=>p.mates)];
+ const alternateReads=new WeakMap();
+ const audited=j.pairs.flatMap(p=>p.mates).filter(m=>Array.isArray(m.alternatives)).length;
+ el('[data-el="alt-label"]').hidden=!audited;
+ for(const pair of j.pairs)for(const mate of pair.mates){
+  const opposite=()=>Array.from(mate.seq).reverse().map(c=>({A:'T',C:'G',G:'C',T:'A'}[c]||'N')).join('');
+  alternateReads.set(mate,(mate.alternatives||[]).filter(h=>h.ref===j.replicon).map(h=>({...h,id:mate.id,
+   seq:((h.flag^mate.flag)&16)?opposite():mate.seq,alternate:true,primaryScore:mate.score})));
+ }
+ function displayedMates(pair){
+  return el('[data-el="alternates"]').checked?pair.mates.flatMap(m=>[m,...alternateReads.get(m)]):pair.mates;
+ }
+ const segments=new WeakMap();
+ function blocks(r){
+  if(segments.has(r))return segments.get(r);
+  let pos=r.s,q=0;const result=[];
+  for(const m of r.cigar.matchAll(/(\d+)([MIDNSHP=X])/g)){
+   const n=+m[1],op=m[2];
+   if('M=X'.includes(op))result.push({start:pos,end:pos+n,q});
+   if('M=XDN'.includes(op))pos+=n;
+   if('M=XIS'.includes(op))q+=n;
+  }
+  segments.set(r,result);return result;
+ }
+ const bases='ACGTN',length=overviewEnd-overviewStart;
+ const profile=Array.from(bases,()=>new Uint32Array(length));
+ for(const r of allReads)for(const b of blocks(r)){
+  for(let k=Math.max(b.start,overviewStart);k<Math.min(b.end,overviewEnd);k++){
+   const idx=bases.indexOf(r.seq[b.q+k-b.start]);profile[idx<0?4:idx][k-overviewStart]++;
+  }
+ }
+ const depths=Uint32Array.from({length},(_,i)=>profile.reduce((v,b)=>v+b[i],0));
+ const peak=depths.reduce((a,b)=>Math.max(a,b),1);
+ const columns=new Map();
+ function column(pos){
+  if(columns.has(pos))return columns.get(pos);
+  const counts={A:0,C:0,G:0,T:0,N:0};
+  if(pos>=overviewStart&&pos<overviewEnd){for(let i=0;i<5;i++)counts[bases[i]]=profile[i][pos-overviewStart]}
+  else for(const r of allReads){if(pos<r.s||pos>=r.e)continue;
+   for(const b of blocks(r)){if(pos>=b.start&&pos<b.end){const nt=r.seq[b.q+pos-b.start];counts[nt in counts?nt:'N']++;break}}
+  }
+  const max=Math.max(...Object.values(counts)),best=Object.keys(counts).filter(k=>counts[k]===max);
+  const value={counts,consensus:max?(best.length===1?best[0]:'N'):'–'};
+  columns.set(pos,value);return value;
+ }
+ const joinTint='#e4e5e7',joinEdge='#9a9ca1';
+ function overviewDraw(){
+  const w=width,h=154,ctx=overview.getContext('2d'),ratio=window.devicePixelRatio||1;
+  overview.width=w*ratio;overview.height=h*ratio;overview.style.width=w+'px';ctx.scale(ratio,ratio);
+  const xx=k=>left+(k-overviewStart)/(overviewEnd-overviewStart)*(w-left-2);
+  ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#435566';ctx.font='11px sans-serif';ctx.fillText('Depth',3,22);ctx.fillText('Reads',3,81);ctx.fillText('Join',3,149);
+  ctx.save();ctx.beginPath();ctx.rect(left,0,w-left,h);ctx.clip();
+  const jx=xx(j.start),jw=Math.max(1,xx(j.end)-jx);
+  ctx.fillStyle=joinTint;ctx.fillRect(jx,0,jw,h);
+  ctx.strokeStyle=joinEdge;ctx.strokeRect(jx,.5,jw,h-1);
+  ctx.fillStyle=joinEdge;ctx.fillRect(jx,145,jw,4);
+  const pixels=Math.max(1,Math.floor(w-left-2));
+  for(let px=0;px<pixels;px++){
+   const a=Math.floor(px*length/pixels),b=Math.min(length,Math.max(a+1,Math.floor((px+1)*length/pixels)));
+   let n=0,alts=[0,0,0,0,0];
+   for(let k=a;k<b;k++){n+=depths[k];for(let i=0;i<5;i++)if(bases[i]!==seq[overviewStart+k])alts[i]+=profile[i][k]}
+   const factor=33/(peak*(b-a));let y=38-n*factor;
+   ctx.fillStyle='#b7bfc5';ctx.fillRect(left+px,y,1,38-y);
+   for(let i=0;i<5;i++){if(alts[i]){ctx.fillStyle=colors[bases[i]]||'#777';let height=alts[i]*factor;ctx.fillRect(left+px,y,1,height);y+=height}}
+  }
+  const reads=[...(el('[data-el="long"]').checked?j.reads:[]),...(el('[data-el="pairs"]').checked?j.pairs.flatMap(displayedMates):[])].sort((a,b)=>a.s-b.s||a.e-b.e);
+  const ends=[],layout=[];
+  for(const r of reads){
+   if(r.e<=overviewStart||r.s>=overviewEnd)continue;
+   let lane=ends.findIndex(end=>end+2<r.s);if(lane<0)lane=ends.length;
+   ends[lane]=r.e;layout.push([r,lane]);
+  }
+  const pitch=Math.min(6,96/Math.max(1,ends.length));
+  for(const [r,i] of layout){ctx.globalAlpha=r.alternate?.32:1;ctx.fillStyle=r.flag&16?'#4b86bb':'#dd776f';const y=139-(i+1)*pitch;
+   for(const b of blocks(r)){
+    const cellWidth=pixels/length,height=Math.max(.7,pitch*.8);
+    if(cellWidth<colorThreshold)ctx.fillRect(xx(b.start),y,Math.max(.8,xx(b.end)-xx(b.start)),height);
+    else for(let k=Math.max(b.start,overviewStart);k<Math.min(b.end,overviewEnd);k++){
+     ctx.fillStyle=cellFill[r.seq[b.q+k-b.start]]||'#d2d8dd';ctx.fillRect(xx(k),y,cellWidth+.1,height);
+    }
+   }
+   const scLeft=/^(?:\d+H)?(\d+)S/.exec(r.cigar),scRight=/(\d+)S(?:\d+H)?$/.exec(r.cigar);
+   ctx.fillStyle='#edaa32';if(scLeft)ctx.fillRect(xx(r.s)-2,y,2,Math.max(1,pitch*.8));if(scRight)ctx.fillRect(xx(r.e),y,2,Math.max(1,pitch*.8))}
+  ctx.globalAlpha=1;
+  const a=clamp(xx(lo),left,w-2),b=clamp(xx(hi),left,w-2);
+  if(b>a){ctx.strokeStyle='#303e50';ctx.strokeRect(a+.5,1.5,Math.max(1,b-a-1),h-5)}
+  ctx.restore();
+ }
+ function overviewPos(e){return clamp(overviewStart+(e.clientX-overview.getBoundingClientRect().left-left)/(width-left-2)*(overviewEnd-overviewStart),overviewStart,overviewEnd)}
+ let selection,boxDrag;
+ overview.onpointerdown=e=>{selection=overviewPos(e);boxDrag=span<defaultSpan*.9&&selection>=lo&&selection<hi?center:null;overview.setPointerCapture(e.pointerId)};
+ overview.onpointerup=e=>{if(selection===undefined)return;const end=overviewPos(e);
+  if(boxDrag!==null&&Math.abs(end-selection)*(width-left)/(overviewEnd-overviewStart)>3){center=boxDrag+end-selection}
+  else if(Math.abs(end-selection)*(width-left)/(overviewEnd-overviewStart)>4){span=Math.max(8,Math.abs(end-selection));center=(selection+end)/2}
+  else{center=end;span=Math.min(span,Math.max(12,Math.floor((width-left-2)/10)))}
+  selection=undefined;draw()
+ };
+ overview.onpointercancel=()=>{selection=undefined};
+ function showCounts(e){const t=el('.count-tip');t.textContent=baseInfo.textContent;t.hidden=false;t.style.left=Math.min(innerWidth-245,Math.max(4,e.clientX+12))+'px';t.style.top=Math.min(innerHeight-60,e.clientY+14)+'px'}
+ function inspectBase(e){const pos=Math.floor(lo+(e.clientX-axis.getBoundingClientRect().left-left)/scale);if(pos<lo||pos>=hi)return;
+  const {counts,consensus}=column(pos);baseInfo.textContent='Base '+fmt(chromBase(pos))+' · Consensus '+consensus+' · '+Object.entries(counts).map(([k,v])=>k+' '+v).join('   ')+' · '+fmt(Object.values(counts).reduce((a,b)=>a+b,0))+' aligned bases';showCounts(e);
+ }
+ overview.onpointermove=e=>{if(selection!==undefined&&boxDrag!==null){center=boxDrag+overviewPos(e)-selection;draw()}const k=Math.min(overviewEnd-1,Math.floor(overviewPos(e)));const c=column(k).counts;baseInfo.textContent='Base '+fmt(chromBase(k))+' · '+Object.entries(c).map(([b,n])=>b+' '+n).join('   ')+' · '+fmt(depths[k-overviewStart])+' aligned bases';showCounts(e)};
+ for(const surface of [overview,axis,rows])surface.addEventListener('pointerleave',()=>el('.count-tip').hidden=true);
+ axis.onpointermove=inspectBase;
+
+ const colorThreshold=1.5,letterThreshold=7,readHeight=()=>scale>=letterThreshold?14:10,x=p=>left+(p-lo)*scale,clip=p=>clamp(x(p),left,width);
+ const text=(p,xx,y,value,attrs={})=>mark(p,'text',{x:xx,y,fill:'#263e50','font-size':11,...attrs},value);
+ const line=(p,x1,x2,y1,y2,attrs)=>mark(p,'line',{x1,x2,y1,y2,...attrs});
+ function letter(p,pos,y,b,color){text(p,x(pos+.5),y,b,{fill:color,'text-anchor':'middle','font-family':'monospace','font-weight':color==='#71808a'?'400':'700','font-size':Math.min(12,scale*1.35)})}
+ function baseCell(group,k,baseline,base,height,mismatch=false){
+  const top=baseline-(height===14?11:8);
+  mark(group,'rect',{x:x(k),y:top,width:scale,height,fill:cellFill[base]||'#d2d8dd',stroke:mismatch?'#24232c':'none','shape-rendering':'crispEdges'});
+  if(scale>=letterThreshold)letter(group,k,baseline,base,'#17212b');
+ }
+ function drawRead(group,r,y,color){
+  if(r.s>=hi||r.e<=lo)return;
+  let pos=r.s,q=0;
+  for(const m of r.cigar.matchAll(/(\d+)([MIDNSHP=X])/g)){
+   const n=+m[1],op=m[2];
+   if('M=X'.includes(op)){
+    if(pos<hi&&pos+n>lo){
+     const height=readHeight();
+     if(scale<colorThreshold)mark(group,'rect',{x:clip(pos),y:y-8,width:Math.max(1,clip(pos+n)-clip(pos)),height,fill:color});
+     for(let k=Math.max(lo,pos);k<Math.min(hi,pos+n);k++){
+      const b=r.seq[q+k-pos];
+      if(scale>=colorThreshold)baseCell(group,k,y,b,height,b!==seq[k]);
+      else if(b!==seq[k])mark(group,'rect',{x:x(k),y:y-8,width:1,height,fill:colors[b]||'#555'});
+     }
+    }
+    pos+=n;q+=n;
+   }else if(op==='D'||op==='N'){
+    if(pos<hi&&pos+n>lo){line(group,clip(pos),clip(pos+n),y-4,y-4,{stroke:'#80359b','stroke-width':2});if(scale>=7)for(let k=Math.max(lo,pos);k<Math.min(hi,pos+n);k++)letter(group,k,y,'−','#80359b')}pos+=n;
+   }else if(op==='I'||op==='S'){
+    if(pos>=lo&&pos<hi){const t=op==='I'?mark(group,'path',{d:'M '+(x(pos)-3)+' '+(y-9)+'h6l-3 6z',fill:'#80359b'}):line(group,x(pos),x(pos),y-9,y+2,{stroke:'#c36609','stroke-width':3});mark(t,'title',{},op+' '+n+' bases: '+r.seq.slice(q,q+n))}q+=n;
+   }
+  }
+ }
+ function shadeJoin(surface,height){
+  if(j.start>=hi||j.end<=lo)return;
+  mark(surface,'rect',{class:'join-shade',x:clip(j.start),y:0,width:Math.max(1,clip(j.end)-clip(j.start)),height,fill:joinTint,'pointer-events':'none'});
+  for(const pos of [j.start,j.end])if(pos>=lo&&pos<hi)line(surface,x(pos),x(pos),0,height,{stroke:joinEdge,'pointer-events':'none'});
+ }
+ function paintRows(){
+  if(!width)return;
+  if(!tracks.length){rows.setAttribute('height',32);rows.style.top='0';rows.replaceChildren();shadeJoin(rows,32);text(rows,left,20,'No displayed reads here.');return}
+  const first=tracks.findIndex(t=>t.top+t.height>scroll.scrollTop);
+  if(first<0){rows.replaceChildren();return}
+  const origin=tracks[first].top;
+  let last=first;
+  while(last<tracks.length && tracks[last].top<scroll.scrollTop+scroll.clientHeight+readHeight())last++;
+  rows.style.top=origin+'px';rows.setAttribute('height',tracks[last-1].top+tracks[last-1].height-origin);rows.replaceChildren();
+  shadeJoin(rows,+rows.getAttribute('height'));
+  for(let i=first;i<last;i++){
+   const {pair,r,index,visible,top}=tracks[i],y=top-origin+(readHeight()===14?11:8),g=mark(rows,'g',{});
+   if(pair){
+    const [a,b]=pair.mates,col=['discordant','ambiguous'].includes(pair.kind)?'#9d6840':'#3f6598';
+    mark(g,'title',{},a.id+' · mates at '+fmt(chromBase(a.s))+' and '+fmt(chromBase(b.s))+' · '+pair.kind+' · MAPQ '+a.q+'/'+b.q+' · '+Math.abs(a.tlen)+' bp insert');
+    text(g,3,y,(pair.cited?'★ ':'')+a.id.split('.').pop(),{'font-family':'monospace','font-size':10});mark(g,'desc',{},'Pair '+index);
+    visible.forEach((mate,lane)=>{
+     const layer=mark(g,'g',{opacity:mate.alternate?.35:1,class:mate.alternate?'alt-hit':'primary-hit'});
+     const score=mate.alternate?mate.primaryScore:mate.score;
+     const label=mate.alternate?'Alternate':'Primary';
+     const others=(mate.alternatives||[]).map(h=>(h.ref===j.replicon?fmt(chromBase(h.s)):h.ref+' '+fmt(h.s+1))+' (AS '+h.score+')');
+     mark(layer,'title',{},mate.id+' · mate '+(mate.flag&64?1:2)+' · '+label+' at '+fmt(chromBase(mate.s))+
+      (score===undefined?' · alternate sites unavailable':' · AS '+mate.score)+(mate.alternate?' · primary AS '+score:'')+
+      (others.length?' · other sites: '+others.join(', '):''));
+     drawRead(layer,mate,y+lane*readHeight(),col);
+    });
+    for(const mate of [a,b]){if((mate.e<=lo||mate.s>=hi)&&visible.some(r=>!r.alternate)){const leftSide=mate.e<=lo,edge=leftSide?left+1:width-2,dir=leftSide?1:-1;
+     const other=visible.find(r=>!r.alternate),anchor=clip(leftSide?other.s:other.e),mid=y-4;
+     const connector=line(g,anchor,edge,mid,mid,{stroke:col,'stroke-dasharray':'3 2',class:'offscreen-mate'});
+     mark(connector,'title',{},'Mate outside this window');
+     const arrow=mark(g,'path',{d:'M '+edge+' '+mid+'l '+(dir*6)+' -3v6z',fill:col});mark(arrow,'title',{},fmt(leftSide?lo-mate.e+1:mate.s-hi+1)+' bp beyond this window')}}
+
+   }else{mark(g,'title',{},r.id+' · MAPQ '+r.q+' · '+r.cigar);text(g,3,y,r.id.split('.').pop(),{'font-family':'monospace','font-size':10});mark(g,'desc',{},'Long '+index);drawRead(g,r,y,'#387d79')}
+  }
+ }
+ function draw(){
+  width=scroll.clientWidth||host.clientWidth;if(width<80)return;left=width<500?62:86;
+  span=clamp(Math.round(span),Math.min(8,seq.length),seq.length);lo=clamp(Math.round(center-span/2),0,seq.length-span);hi=lo+span;center=(lo+hi)/2;scale=(width-left-2)/span;
+  axis.replaceChildren();axis.style.width=width+'px';
+
+  shadeJoin(axis,60);
+  text(axis,3,37,'Reference');
+  if(scale>=colorThreshold){
+   text(axis,3,53,'Consensus');
+   for(let k=lo;k<hi;k++){
+    baseCell(axis,k,37,seq[k],14);
+    const b=column(k).consensus;
+    baseCell(axis,k,53,b,14,b!==seq[k]&&b!=='–');
+   }
+  }else line(axis,left,width,32,32,{stroke:'#69828a'});
+  overviewDraw();
+  const minimumStep=Math.max(1,78/scale),unit=10**Math.floor(Math.log10(minimumStep));const step=[1,2,5,10].map(v=>v*unit).find(v=>v>=minimumStep);
+  const originVisible=rotation&&lo<=origin&&origin<hi;
+  for(let k=Math.ceil((lo+1)/step)*step;k<=hi;k+=step){
+   if(originVisible&&Math.abs(k-1-origin)*scale<78)continue;
+   text(axis,clamp(x(k-.5),left+24,width-27),14,fmt(chromBase(k-1)),{'text-anchor':'middle','font-size':10});
+  }
+  if(originVisible)text(axis,clamp(x(origin),left+25,width-28),14,'1 · origin',{'text-anchor':'middle','font-size':10});
+  tracks=[];
+  let totalHeight=0;
+  const overlaps=r=>r.s<hi&&r.e>lo;
+  function addTrack(entry,visible){
+   if(!visible.length)return;
+   const height=visible.length*readHeight()+3;
+   tracks.push({...entry,visible,top:totalHeight,height});totalHeight+=height;
+  }
+  if(el('[data-el="long"]').checked)j.reads.forEach((r,i)=>{if(overlaps(r))addTrack({r,index:i+1},[r])});
+  if(el('[data-el="pairs"]').checked)j.pairs.forEach((pair,i)=>addTrack({pair,index:i+1},displayedMates(pair).filter(overlaps)));
+  spacer.style.height=Math.max(32,totalHeight)+'px';paintRows();
+  el('.range').textContent=fmt(chromBase(lo))+'–'+fmt(chromBase(hi-1))+' bp'+(rotation&&lo<origin&&origin<hi?' · crosses origin':'');
+  el('.caption').textContent=fmt(tracks.filter(t=>t.pair).length)+' of '+fmt(j.pairs.length)+' regional pairs in view. Among all regional pairs, '+fmt(j.counts.discordant||0)+' are discordant and '+fmt(j.counts.ambiguous||0)+' have uncertain placement. Discordance is a potential conflict. Uncertain pairs can align in more than one place and carry less weight than reads spanning both flanks.';
+  if(audited){const missing=j.pairs.length*2-audited;
+   el('.caption').textContent+=' Faded sites are alternative placements of the same mates; only primary placements contribute evidence.'+
+    (missing?' Alternative-site data unavailable for '+fmt(missing)+' mate entries here.':'');
+  }
+ }
+ function zoom(factor,anchor=.5){const base=lo+anchor*span;span=clamp(span*factor,Math.min(8,seq.length),seq.length);center=base+(.5-anchor)*span;draw()}
+ function go(){if(position.value&&position.reportValidity()){center=(+position.value-1-rotation+lengthBp)%lengthBp+.5;draw()}}position.max=seq.length;position.onkeydown=e=>{if(e.key==='Enter')go()};
+ host.querySelectorAll('[data-act]').forEach(button=>button.onclick=()=>{switch(button.dataset.act){case 'in':return zoom(.5);case 'out':return zoom(2);case 'fit':span=defaultSpan;center=defaultCenter;break;case 'start':center=j.start+.5;break;case 'end':center=j.end-.5;break;case 'go':return go()}draw()});
+ host.querySelectorAll('input[type="checkbox"]').forEach(c=>c.onchange=draw);
+ scroll.onscroll=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;paintRows()})}};
+ for(const surface of [axis,rows]){
+  surface.addEventListener('wheel',e=>{e.preventDefault();if(!scale)return;const anchor=clamp((e.clientX-surface.getBoundingClientRect().left-left)/(scale*span),0,1);zoom(Math.exp(clamp(e.deltaY*(e.deltaMode===1?16:1),-300,300)*.005),anchor)},{passive:false});
+  surface.ondblclick=e=>zoom(.5,clamp((e.clientX-surface.getBoundingClientRect().left-left)/(scale*span),0,1));
+  let drag;surface.onpointerdown=e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,center,scale,top:scroll.scrollTop};el('.count-tip').hidden=true;surface.setPointerCapture(e.pointerId)};
+  surface.onpointermove=e=>{if(!drag){if(scale>=colorThreshold)inspectBase(e);return}const next=drag.center-(e.clientX-drag.x)/drag.scale;if(Math.abs(next-center)>=.5){center=next;draw()}if(surface===rows)scroll.scrollTop=drag.top+drag.y-e.clientY};surface.onpointerup=surface.onpointercancel=()=>{drag=null};
+ }
+ if(j.name.startsWith('WRAP')){const note=document.createElement('p');note.className='more';note.textContent=rotation?'Reads are aligned to a rotated chromosome so each alignment can cross base 1 continuously. Coordinates refer to the published chromosome.':'These alignments use the linear reference starting at base 1. The separate origin test used a shifted reference to count molecules crossing the wrap.';el('.legend').after(note)}
+ new ResizeObserver(draw).observe(host);draw();
+}
+function init(){const data=JSON.parse(document.getElementById('rv-data').textContent),sites=new Map(data.sites.map(j=>[j.name,j]));document.querySelectorAll('[data-reader-mount]').forEach(host=>{const j=sites.get(host.dataset.readerMount);if(j)mount(host,j,data.reference[j.replicon])})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
